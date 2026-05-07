@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Apoio em Sala">
+<title>Apoio em Sala — Inclusão 1º Ano</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #F7F5F2;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE8;
+    --border: rgba(0,0,0,0.08);
+    --text: #1A1714;
+    --muted: #7A756F;
+    --hint: #B0AAA3;
+    --red: #C0392B; --red-bg: #FDF0EE;
+    --blue: #1A5FA8; --blue-bg: #EEF4FC;
+    --green: #2A7A45; --green-bg: #EEF8F2;
+    --purple: #6B3FA0; --purple-bg: #F4EEFB;
+    --orange: #C45C0A; --orange-bg: #FDF3EB;
+    --pink: #A83060; --pink-bg: #FBF0F4;
+    --accent: #1A5FA8;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 18px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .header-icon {
+    width: 36px; height: 36px;
+    background: var(--blue-bg);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .header-title { font-size: 16px; font-weight: 600; color: var(--text); }
+  .header-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+  /* NAV PILLS */
+  .nav-scroll {
+    display: flex; gap: 6px;
+    overflow-x: auto; scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .nav-scroll::-webkit-scrollbar { display: none; }
+  .pill {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px; font-weight: 500;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .pill.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  /* SCREENS */
+  .screen { display: none; padding: 16px 18px 80px; animation: fadeIn .2s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* SECTION LABEL */
+  .sec-lbl {
+    font-size: 10px; font-weight: 600; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--hint);
+    margin: 0 0 10px;
+  }
+
+  /* GRID HOME */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .tile {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 14px 14px 12px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: transform .12s, box-shadow .12s;
+    box-shadow: var(--shadow);
+  }
+  .tile:active { transform: scale(.97); }
+  .tile-icon { font-size: 24px; margin-bottom: 8px; }
+  .tile-title { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .tile-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .tile.danger { border-color: #F5C5BF; background: var(--red-bg); }
+  .tile.danger .tile-title { color: var(--red); }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .card-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 13px 16px 11px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-head-icon {
+    width: 30px; height: 30px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .card-head-title { font-size: 13px; font-weight: 600; }
+
+  /* STEPS */
+  .step {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .step:last-child { border-bottom: none; }
+  .step-num {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; flex-shrink: 0; margin-top: 1px;
+  }
+  .step-txt { font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .step-txt b { color: var(--text); font-weight: 600; }
+
+  /* ITEMS */
+  .item {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .item:last-child { border-bottom: none; }
+  .item-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 6px;
+  }
+  .item-txt { font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .item-txt b { color: var(--text); font-weight: 600; }
+
+  /* BADGE */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600; padding: 4px 10px;
+    border-radius: 20px; margin-bottom: 14px;
+  }
+
+  /* TÉCNICA PILL */
+  .tec-row {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    padding: 12px 16px;
+  }
+  .tec {
+    background: var(--surface2); border-radius: var(--radius-sm);
+    padding: 7px 12px; font-size: 12px; font-weight: 500; color: var(--text);
+  }
+
+  /* ASK BTN */
+  .ask {
+    width: 100%;
+    background: var(--surface);
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 13px 16px;
+    font-size: 13px; font-weight: 500;
+    color: var(--blue);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    text-align: left;
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 4px;
+    transition: background .15s;
+  }
+  .ask:active { background: var(--blue-bg); }
+
+  /* NOTE BOX */
+  .note {
+    background: var(--surface2);
+    border-left: 3px solid var(--hint);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 10px 14px;
+    font-size: 12px; color: var(--muted); line-height: 1.6;
+    margin-bottom: 12px;
+  }
+
+  /* FOOTER FIXO */
+  .footer-bar {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 430px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 10px 18px 20px;
+    display: flex; gap: 8px;
+  }
+  .footer-btn {
+    flex: 1; padding: 10px 8px;
+    background: var(--blue-bg);
+    border: none; border-radius: var(--radius-sm);
+    font-size: 12px; font-weight: 600; color: var(--blue);
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    text-align: center;
+  }
+  .footer-btn.danger {
+    background: var(--red-bg); color: var(--red);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="header-icon">🎓</div>
+    <div>
+      <div class="header-title">Apoio em Sala</div>
+      <div class="header-sub">Inclusão · 1º Ano · Acesso rápido</div>
+    </div>
+  </div>
+  <div class="nav-scroll">
+    <button class="pill active" onclick="go('home',this)">Início</button>
+    <button class="pill" onclick="go('crise',this)">🔴 Crise</button>
+    <button class="pill" onclick="go('tdah',this)">TDAH</button>
+    <button class="pill" onclick="go('tea',this)">TEA</button>
+    <button class="pill" onclick="go('dis',this)">Dislexia</button>
+    <button class="pill" onclick="go('di',this)">Def. Intelectual</button>
+    <button class="pill" onclick="go('turma',this)">Turma toda</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="s-home" class="screen active">
+  <p class="sec-lbl">Acesso rápido por situação</p>
+  <div class="grid">
+    <div class="tile danger" onclick="go('crise', document.querySelectorAll('.pill')[1])">
+      <div class="tile-icon">🚨</div>
+      <div class="tile-title">Crise ou agitação</div>
+      <div class="tile-sub">O que fazer agora</div>
+    </div>
+    <div class="tile" onclick="go('turma', document.querySelectorAll('.pill')[6])">
+      <div class="tile-icon">👥</div>
+      <div class="tile-title">Manter a turma</div>
+      <div class="tile-sub">Enquanto atendo um aluno</div>
+    </div>
+    <div class="tile" onclick="go('tdah', document.querySelectorAll('.pill')[2])">
+      <div class="tile-icon">⚡</div>
+      <div class="tile-title">TDAH</div>
+      <div class="tile-sub">Atenção e impulsividade</div>
+    </div>
+    <div class="tile" onclick="go('tea', document.querySelectorAll('.pill')[3])">
+      <div class="tile-icon">🧩</div>
+      <div class="tile-title">TEA</div>
+      <div class="tile-sub">Rotina e comunicação</div>
+    </div>
+    <div class="tile" onclick="go('dis', document.querySelectorAll('.pill')[4])">
+      <div class="tile-icon">📖</div>
+      <div class="tile-title">Dislexia</div>
+      <div class="tile-sub">Leitura e escrita</div>
+    </div>
+    <div class="tile" onclick="go('di', document.querySelectorAll('.pill')[5])">
+      <div class="tile-icon">🤝</div>
+      <div class="tile-title">Def. Intelectual</div>
+      <div class="tile-sub">Ritmo e adaptação</div>
+    </div>
+  </div>
+  <div class="note">
+    💡 Toque em qualquer situação para ver as estratégias. Salve esta página na tela inicial do celular para acesso rápido.
+  </div>
+</div>
+
+<!-- CRISE -->
+<div id="s-crise" class="screen">
+  <span class="badge" style="background:var(--red-bg);color:var(--red)">🚨 Crise / agitação</span>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:var(--red-bg);">⏱️</div>
+      <div class="card-head-title" style="color:var(--red)">Primeiros 60 segundos</div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--red-bg);color:var(--red)">1</div>
+      <div class="step-txt"><b>Voz baixa e calma.</b> Falar mais alto piora. Agachar no nível da criança.</div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--red-bg);color:var(--red)">2</div>
+      <div class="step-txt"><b>Tirar o público.</b> Pedir gentilmente que os outros olhem para a atividade deles.</div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--red-bg);color:var(--red)">3</div>
+      <div class="step-txt"><b>Não discutir.</b> Nomear: "Eu vejo que você está com raiva. Tudo bem, vamos respirar juntos."</div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--red-bg);color:var(--red)">4</div>
+      <div class="step-txt"><b>Oferecer escolha simples.</b> "Quer sentar aqui ou ali?" — escolha pequena devolve controle à criança.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:var(--blue-bg);">🌬️</div>
+      <div class="card-head-title" style="color:var(--blue)">Regulação rápida</div>
+    </div>
+    <div class="item">
+      <div class="item-dot" style="background:var(--blue)"></div>
+      <div class="item-txt"><b>Respiração 4-4:</b> "Inspira contando 1-2-3-4, solta contando 1-2-3-4." Fazer junto.</div>
+    </div>
+    <div class="item">
+      <div class="item-dot" style="background:var(--blue)"></div>
+      <div class="item-txt"><b>5 sentidos:</b> "Me fala 2 coisas que você vê aqui." Redireciona para o ambiente.</div>
+    </div>
+    <div class="item">
+      <div class="item-dot" style="background:var(--blue)"></div>
+      <div class="item-txt"><b>Apertar e soltar:</b> Apertar as mãos por 5 segundos e soltar. Libera tensão muscular.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:var(--green-bg);">👥</div>
+      <div class="card-head-title" style="color:var(--green)">Enquanto isso, a turma...</div>
+    </div>
+    <div class="item">
+      <div class="item-dot" style="background:var(--green)"></div>
+      <div class="item-txt">Atividade em andamento: "Continuem, dou um minuto e volto."</div>
+    </div>
+    <div class="item">
+      <div class="item-dot" style="background:var(--green)"></div>
+      <div class="item-txt">Sem atividade: "Abram o livro e olhem a figura da página X."</div>
+    </div>
+  </div>
+</div>
+
+<!-- TDAH -->
+<div id="s-tdah" class="screen">
+  <span class="badge" style="background:var(--blue-bg);color:var(--blue)">⚡ TDAH</span>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:var(--blue-bg);">🎯</div>
+      <div class="card-head-title" style="color:var(--blue)">Manter foco durante a atividade</div>
+    </div>
+    <div class="item"><div class="item-dot" style="background:var(--blue)"></div>
+      <div class="item-txt">Sentar próximo à mesa da professora, de costas para janela e porta.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--blue)"></div>
+      <div class="item-txt"><b>Uma tarefa de cada vez.</b> Um passo, espera completar, próximo passo.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--blue)"></div>
+      <div class="item-txt">Contato visual antes de dar instrução: "Fulano, olha pra mim." Só então falar.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--blue)"></div>
+      <div class="item-txt"><b>Sinal secreto</b> combinado (toque no ombro) para redirecionar sem expor.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:var(--orange-bg);">🏃</div>
+      <div class="card-head-title" style="color:var(--orange)">Quando a energia está alta demais</div>
+    </div>
+    <div class="item"><div class="item-dot" style="background:var(--orange)"></div>
+      <div class="item-txt"><b>Missão legítima:</b> levar recado, buscar algo — movimento com propósito acalma.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--orange)"></div>
+      <div class="item-txt">Permitir apertar objeto (borracha, pano) durante explicação — movimento discreto ajuda a ouvir.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--orange)"></div>
+      <div class="item-txt">Pausa planejada: "Vamos fazer 5 polichinelos juntos antes de continuar."</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:var(--green-bg);">⭐</div>
+      <div class="card-head-title" style="color:var(--green)">Reforço positivo eficaz</div>
+    </div>
+    <div class="item"><div class="item-dot" style="background:var(--green)"></div>
+      <div class="item-txt">Elogiar comportamento <b>específico</b>: "Você ficou 5 minutos concentrado, muito bom!" — não genérico.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--green)"></div>
+      <div class="item-txt">Ignorar agitações leves que não atrapalham — atenção (mesmo negativa) reforça o comportamento.</div></div>
+  </div>
+</div>
+
+<!-- TEA -->
+<div id="s-tea" class="screen">
+  <span class="badge" style="background:var(--purple-bg);color:var(--purple)">🧩 TEA (autismo)</span>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:var(--purple-bg);">📅</div>
+      <div class="card-head-title" style="color:var(--purple)">Rotina e previsibilidade</div>
+    </div>
+    <div class="item"><div class="item-dot" style="background:var(--purple)"></div>
+      <div class="item-txt"><b>Avisar antes de mudanças:</b> "Daqui a 5 minutinhos vamos guardar o material." Nunca mudar abruptamente.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--purple)"></div>
+      <div class="item-txt">Mesma sequência de atividades todos os dias. Previsibilidade reduz ansiedade.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--purple)"></div>
+      <div class="item-txt">Antes de atividade nova: mostrar material com antecedência e explicar o que vai acontecer.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:var(--red-bg);">🔇</div>
+      <div class="card-head-title" style="color:var(--red)">Sinais de sobrecarga sensorial</div>
+    </div>
+    <div class="item"><div class="item-dot" style="background:var(--red)"></div>
+      <div class="item-txt"><b>Sinais:</b> tampar ouvidos, balanço do corpo, recusa súbita. Reduzir estímulos antes da crise.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--red)"></div>
+      <div class="item-txt">Ter "canto tranquilo" na sala — mesa com menos estímulo visual e sonoro.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--red)"></div>
+      <div class="item-txt">Nunca tocar sem avisar: "Vou colocar a mão no seu ombro, tudo bem?"</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:var(--green-bg);">💬</div>
+      <div class="card-head-title" style="color:var(--green)">Comunicação eficaz</div>
+    </div>
+    <div class="item"><div class="item-dot" style="background:var(--green)"></div>
+      <div class="item-txt"><b>Frases curtas e diretas.</b> Evitar ironia, metáforas ou duplo sentido — interpretadas literalmente.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--green)"></div>
+      <div class="item-txt">Dar tempo de processamento: fazer a pergunta e esperar 10–15 segundos antes de repetir.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--green)"></div>
+      <div class="item-txt">Apoio visual: apontar para o livro, mostrar com o dedo o que fazer.</div></div>
+  </div>
+</div>
+
+<!-- DISLEXIA -->
+<div id="s-dis" class="screen">
+  <span class="badge" style="background:var(--green-bg);color:var(--green)">📖 Dislexia</span>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:var(--green-bg);">✍️</div>
+      <div class="card-head-title" style="color:var(--green)">Durante leitura e escrita</div>
+    </div>
+    <div class="item"><div class="item-dot" style="background:var(--green)"></div>
+      <div class="item-txt"><b>Nunca pedir leitura em voz alta</b> sem preparo — causa exposição e vergonha.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--green)"></div>
+      <div class="item-txt">Mais tempo para copiar. Combinar: "Você pode copiar só o que eu marcar com o círculo."</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--green)"></div>
+      <div class="item-txt"><b>Aceitar resposta oral</b> quando a escrita travar. O conhecimento existe — o canal escrito é a barreira.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--green)"></div>
+      <div class="item-txt">Separar sílabas com palmas antes de escrever: ca-sa = duas palmas, duas partes.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:var(--pink-bg);">❤️</div>
+      <div class="card-head-title" style="color:var(--pink)">Autoestima em primeiro lugar</div>
+    </div>
+    <div class="item"><div class="item-dot" style="background:var(--pink)"></div>
+      <div class="item-txt">Dislexia não é falta de esforço. Reforçar: "Você está tentando e isso é o que importa."</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--pink)"></div>
+      <div class="item-txt">Dar tarefas onde se destaque (oralidade, criatividade, memória visual).</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--pink)"></div>
+      <div class="item-txt"><b>Nunca corrigir todos os erros de uma vez</b> — escolher um foco por atividade.</div></div>
+  </div>
+</div>
+
+<!-- DEF. INTELECTUAL -->
+<div id="s-di" class="screen">
+  <span class="badge" style="background:var(--orange-bg);color:var(--orange)">🤝 Deficiência Intelectual</span>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:var(--orange-bg);">🪜</div>
+      <div class="card-head-title" style="color:var(--orange)">Adaptar na hora sem retrabalho</div>
+    </div>
+    <div class="item"><div class="item-dot" style="background:var(--orange)"></div>
+      <div class="item-txt"><b>Reduzir quantidade, não qualidade:</b> turma faz 5, ela faz 2. Mesmo conteúdo, menos itens.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--orange)"></div>
+      <div class="item-txt">Versão concreta: enquanto a turma escreve, ela aponta ou desenha a mesma coisa.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--orange)"></div>
+      <div class="item-txt">Objetos concretos: tampinhas, dedos, risquinhos no papel para contar.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--orange)"></div>
+      <div class="item-txt">Instrução em etapas: dar a primeira parte, esperar concluir, aí dar a segunda.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:var(--blue-bg);">🔁</div>
+      <div class="card-head-title" style="color:var(--blue)">Rotina e repetição como aliadas</div>
+    </div>
+    <div class="item"><div class="item-dot" style="background:var(--blue)"></div>
+      <div class="item-txt">Repetir o mesmo formato de atividade vários dias antes de mudar. Familiaridade reduz dependência de instrução.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--blue)"></div>
+      <div class="item-txt">Referências visuais fixas: calendário e sequência numérica colados na mesa.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--blue)"></div>
+      <div class="item-txt">Elogiar cada pequeno avanço. O progresso acontece em passos menores — mas acontece.</div></div>
+  </div>
+</div>
+
+<!-- TURMA TODA -->
+<div id="s-turma" class="screen">
+  <span class="badge" style="background:var(--blue-bg);color:var(--blue)">👥 Manter a turma</span>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:var(--blue-bg);">⏰</div>
+      <div class="card-head-title" style="color:var(--blue)">Quando precisa atender 1 aluno</div>
+    </div>
+    <div class="item"><div class="item-dot" style="background:var(--blue)"></div>
+      <div class="item-txt"><b>Atividade coringa:</b> ter sempre algo que a turma faz sem instrução (desenho livre, leitura do livro).</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--blue)"></div>
+      <div class="item-txt"><b>Duplas de apoio:</b> combinar previamente que aluno A ajuda aluno B — inclui a criança especial na dinâmica.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--blue)"></div>
+      <div class="item-txt"><b>Sinal combinado:</b> símbolo no quadro que indica "estou ocupada, aguardem". Treinar com a turma.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:var(--green-bg);">📐</div>
+      <div class="card-head-title" style="color:var(--green)">Estrutura que facilita a inclusão</div>
+    </div>
+    <div class="item"><div class="item-dot" style="background:var(--green)"></div>
+      <div class="item-txt"><b>Início previsível:</b> sempre a mesma rotina de entrada deixa TEA e TDAH mais regulados.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--green)"></div>
+      <div class="item-txt"><b>Atividade em camadas:</b> mesma proposta com versão básica, média e avançada. Cada um no seu ritmo.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--green)"></div>
+      <div class="item-txt"><b>Ritual de encerramento:</b> mesma música ou frase toda aula — especialmente importante para TEA e DI.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon" style="background:var(--pink-bg);">🔋</div>
+      <div class="card-head-title" style="color:var(--pink)">Para a professora também</div>
+    </div>
+    <div class="item"><div class="item-dot" style="background:var(--pink)"></div>
+      <div class="item-txt">Não existe solução perfeita para turma de inclusão sem estagiária. O que existe é estratégia e autocompaixão.</div></div>
+    <div class="item"><div class="item-dot" style="background:var(--pink)"></div>
+      <div class="item-txt">Uma crise não gerenciada "perfeitamente" não é fracasso. É uma turma real com uma professora real.</div></div>
+  </div>
+</div>
+
+<!-- FOOTER FIXO -->
+<div class="footer-bar">
+  <button class="footer-btn danger" onclick="go('crise', document.querySelectorAll('.pill')[1])">🚨 Crise agora</button>
+  <button class="footer-btn" onclick="go('home', document.querySelectorAll('.pill')[0])">🏠 Início</button>
+</div>
+
+<script>
+function go(id, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s-' + id).classList.add('active');
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
